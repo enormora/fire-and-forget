@@ -12,13 +12,13 @@ type DeferredPromise<Value> = {
     readonly reject: (reason?: unknown) => void;
 };
 
+function throwUninitializedPromiseError(): never {
+    throw new Error('Deferred promise executor did not provide settlement functions');
+}
+
 function createDeferredPromise<Value>(): DeferredPromise<Value> {
-    let resolvePromise: (value: PromiseLike<Value> | Value) => void = function () {
-        return undefined;
-    };
-    let rejectPromise: (reason?: unknown) => void = function () {
-        return undefined;
-    };
+    let resolvePromise: DeferredPromise<Value>['resolve'] = throwUninitializedPromiseError;
+    let rejectPromise: DeferredPromise<Value>['reject'] = throwUninitializedPromiseError;
     const promise = new Promise<Value>(function (resolve, reject) {
         resolvePromise = resolve;
         rejectPromise = reject;

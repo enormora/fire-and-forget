@@ -5,6 +5,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const executeFile = promisify(execFile);
+const gitTimeoutMilliseconds = 10_000;
 
 const projectFolder = process.cwd();
 const sourcesFolder = path.join(projectFolder, 'target/build/source');
@@ -116,13 +117,17 @@ function createChangelogSettings(explicitBaseReference) {
  * @returns {Promise<string | undefined>}
  */
 async function readChangelogBaseRef(packageName) {
-    const { stdout: packageTags } = await executeFile('git', [ 'tag', '--list', `${packageName}@*` ]);
+    const { stdout: packageTags } = await executeFile(
+        'git',
+        [ 'tag', '--list', `${packageName}@*` ],
+        { timeout: gitTimeoutMilliseconds }
+    );
     const { stdout: initialCommit } = await executeFile('git', [
         'rev-list',
         '--max-parents=0',
         '--first-parent',
         'HEAD'
-    ]);
+    ], { timeout: gitTimeoutMilliseconds });
     return resolveChangelogBaseRef(packageTags, initialCommit);
 }
 
